@@ -8,3 +8,4 @@ Complete deterministic ingestion, GPU vector clustering, and interactive analysi
 3. **Stage 3 — Communication Graph & Reports:** `build_email_graph_fast.py`, `build_email_graph_3sec.py`, `generate_batch2_reports.py` (Outputs in `data/reports/`)
 4. **Stage 4 — GPU Face & CLIP Vector Cross-Tie:** `cluster_faces_gpu.py` (InsightFace `buffalo_l`), `gpu_clip_crosstie.py` (OpenCLIP `ViT-B-32`), `audit_black_fast.py`
 5. **Stage 5 — Interactive Board & Reader Apps:** `leverage_board.py` (Port `8515`), `leverage_board_ai.py`, `reader_app.py` (Port `8516`), launched via `./START_ALL.sh`
+# epstein-intel-P2
