@@ -136,7 +136,7 @@ CREATE TABLE photo_gallery_cache (
     clean_date TEXT,
     clean_year TEXT,
     face_count INTEGER
-, is_black INTEGER DEFAULT 0);
+, is_black INTEGER DEFAULT 0, visual_scene TEXT DEFAULT 'UNSCANNED', scene_conf REAL DEFAULT 0.0);
 CREATE INDEX idx_pg_year ON photo_gallery_cache(clean_year, clean_date);
 CREATE INDEX idx_pg_faces ON photo_gallery_cache(face_count DESC);
 CREATE INDEX idx_eg_efta ON email_graph(efta);
@@ -151,3 +151,15 @@ CREATE TABLE top_entities_cache (
 CREATE INDEX idx_pc_doc ON page_citations(doc_efta, page_num);
 CREATE INDEX idx_pc_pefta ON page_citations(page_efta);
 CREATE INDEX idx_pg_black ON photo_gallery_cache(is_black);
+CREATE TABLE visual_duplicates (
+        src_pic TEXT,
+        src_efta TEXT,
+        src_date TEXT,
+        match_pic TEXT,
+        match_efta TEXT,
+        match_date TEXT,
+        similarity REAL
+    );
+CREATE INDEX idx_vd_src ON visual_duplicates(src_efta);
+CREATE INDEX idx_vd_match ON visual_duplicates(match_efta);
+CREATE INDEX idx_pg_scene ON photo_gallery_cache(visual_scene);
