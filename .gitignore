@@ -19,3 +19,4 @@ __pycache__/
 *.bak
 .venv/
 .DS_Store
+archive_scripts/DataSet_*_urls.txt
