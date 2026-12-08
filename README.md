@@ -18,3 +18,11 @@ This repository contains the **complete source code, database schema, GPU cluste
 - `data/face_embeddings.npz` (28 MB InsightFace 512-d vector matrix)
 - `archive/` (symlink to raw PDF archive on `/mnt/hdd2`)
 - `archive_scripts/DataSet_*_urls.txt` (raw URL scrape lists)
+
+## How the 1,366,290 URLs & PDFs Were Harvested (Stage 1 Walkthrough)
+1. **Age-Gate Bypass & Paginated Crawl (`archive_scripts/download_batch2.py`):**
+   - Queried each DOJ disclosure index endpoint (`/epstein/doj-disclosures/data-set-{9,10,11,12}-files?page=N`) passing `Cookie: justiceGovAgeVerified=true` and a standard browser `User-Agent` with a `0.25s` inter-page delay.
+   - Parsed every `.pdf` `href` link across all paginated listing pages, deduplicated URLs, and wrote tab-separated manifest files (`DataSet_9_urls.txt` through `DataSet_12_urls.txt`, totaling **1,366,290** URLs).
+2. **Persistent TLS Multi-Threaded Fetch (`archive_scripts/fetch_from_urls.py`):**
+   - Fed the `DataSet_*_urls.txt` manifests into a 10-worker thread pool using persistent `http.client.HTTPSConnection` keep-alive TLS sockets to avoid per-request handshake overhead.
+   - Verified `%PDF` file signatures, wrote atomically via `.part` staging files, handled `429`/`503` retries, and audited the 54 upstream zero-byte DOJ placeholders (`verify_and_repair.py` / `repair_54.py` -> logged in `data/reports/DOJ_MISSING_OR_ZERO_PAGE.txt`).
