@@ -843,7 +843,7 @@ def load_radar_batch(cat, limit=8):
     elif cat == "SPECIAL:5_AUDIO_TRANSCRIPTS":
         all_e = ["EFTA00015920", "EFTA00021326", "EFTA00028983", "EFTA00014716", "EFTA00003212"]
     else:
-        all_e = [x["efta"] for x in conn.execute("SELECT efta FROM master_catalog WHERE doc_type = ? LIMIT 250 ORDER BY char_len DESC", (cat,)).fetchall()]
+        all_e = [x["efta"] for x in conn.execute("SELECT efta FROM master_catalog WHERE doc_type = ? ORDER BY char_len DESC LIMIT 250", (cat,)).fetchall()]
 
     unreviewed = [e for e in all_e if e not in reviewed][:limit]
     nodes, edges, seen = [], [], set()

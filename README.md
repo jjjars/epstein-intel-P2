@@ -43,3 +43,8 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 bash START_ALL.sh
 ```
+
+## Interface Previews
+
+### Evidence Board (`leverage_board.py` — Port 8515)
+![Evidence Board](docs/evidence_board.png)
