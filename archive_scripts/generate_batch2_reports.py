@@ -1,7 +1,7 @@
 import re, time, sqlite3
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 DB = ROOT / "data" / "master_evidence.db"
 REP = ROOT / "data" / "reports"
 REP.mkdir(parents=True, exist_ok=True)

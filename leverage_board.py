@@ -57,21 +57,7 @@ def render_stacked_card_png(efta, page_count=1):
     canvas.save(buf, format="PNG")
     return buf.getvalue()
 
-ROOT = Path(__file__).resolve().parent
-BASE_ARCHIVE = next(
-    (p for p in [
-        ROOT / "archive",
-        Path("/mnt/hdd2/epstein_batch2_raw/archive"),
-        Path("D:/epstein_batch2_raw/archive"),
-        Path("E:/epstein_batch2_raw/archive"),
-        Path("F:/epstein_batch2_raw/archive"),
-        Path("G:/epstein_batch2_raw/archive"),
-    ] if p.exists()),
-    ROOT / "archive"
-)
-RESEARCH = ROOT / "data"
-DB_PATH = RESEARCH / "master_evidence.db"
-BOARDS_DIR = RESEARCH / "boards"
+from config import REPO_ROOT as ROOT, ARCHIVE_DIR as BASE_ARCHIVE, DATA_DIR as RESEARCH, DB_PATH, BOARDS_DIR
 BOARDS_DIR.mkdir(exist_ok=True)
 
 PDF_LOOKUP = {}
@@ -199,7 +185,12 @@ def expand_node(node_id):
             edges.append({"id": f"{node_id}->{wid}", "from": node_id, "to": wid, "label": w["amount_str"], "color": "#ef4444", "width": 3})
     elif node_id.startswith("ENT:"):
         ent_name = node_id[4:]
-        docs = conn.execute("SELECT efta, SUM(mentions) as m FROM entities_timeline WHERE name = ? GROUP BY efta ORDER BY m DESC LIMIT 10", (ent_name,)).fetchall()
+        variants = list(dict.fromkeys([ent_name, ent_name + ", LLC", ent_name + " LLC", ent_name + ".", ent_name.upper()]))
+        ph = ",".join("?" for _ in variants)
+        docs = conn.execute(f"SELECT efta, SUM(mentions) as m FROM entities_timeline WHERE name IN ({ph}) GROUP BY efta ORDER BY m DESC LIMIT 10", variants).fetchall()
+        if not docs:
+            fts_q = '"' + ent_name.replace('"', '') + '"'
+            docs = conn.execute("SELECT efta, COUNT(*) as m FROM line_index WHERE line_index MATCH ? GROUP BY efta LIMIT 10", (fts_q,)).fetchall()
         for d in docs:
             nodes.append(build_node_for_efta(conn, d["efta"]))
             edges.append({"id": f"{node_id}->{d['efta']}", "from": node_id, "to": d["efta"], "label": f"{d['m']} mentions", "color": "#38bdf8"})
@@ -802,15 +793,27 @@ function openRawPhoto(pic, efta, page) {
 def get_entity_hits(name):
     conn = get_db()
     line_col = get_line_col(conn)
-    rows = conn.execute("""
+    variants = list(dict.fromkeys([name, name + ", LLC", name + " LLC", name + ".", name.upper()]))
+    ph = ",".join("?" for _ in variants)
+    rows = conn.execute(f"""
         SELECT e.efta, SUM(e.mentions) as m, mcat.doc_type
         FROM entities_timeline e
         LEFT JOIN master_catalog mcat ON e.efta = mcat.efta
-        WHERE e.name = ?
+        WHERE e.name IN ({ph})
         GROUP BY e.efta
         ORDER BY m DESC
         LIMIT 50
-    """, (name,)).fetchall()
+    """, variants).fetchall()
+    if not rows:
+        fts_q = '"' + name.replace('"', '') + '"'
+        rows = conn.execute("""
+            SELECT l.efta, COUNT(*) as m, mcat.doc_type
+            FROM line_index l
+            LEFT JOIN master_catalog mcat ON l.efta = mcat.efta
+            WHERE l.line_index MATCH ?
+            GROUP BY l.efta
+            LIMIT 50
+        """, (fts_q,)).fetchall()
     hits = []
     for r in rows:
         efta = r["efta"]

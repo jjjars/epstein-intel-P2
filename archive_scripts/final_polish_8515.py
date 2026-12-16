@@ -1,7 +1,7 @@
 import re, sqlite3
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 conn = sqlite3.connect(ROOT / "data" / "master_evidence.db")
 conn.execute("DELETE FROM topic_radar_cache WHERE doc_type = '300DPI_RECOVERED'")
 conn.commit()

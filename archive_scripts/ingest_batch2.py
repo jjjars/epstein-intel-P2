@@ -4,7 +4,7 @@ from collections import Counter
 from pathlib import Path
 import pymupdf as fitz
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 ARCHIVE_DIR = ROOT / "archive"
 EXTRACTED_IMGS_DIR = ROOT / "data" / "extracted_images"
 EXTRACTED_IMGS_DIR.mkdir(parents=True, exist_ok=True)

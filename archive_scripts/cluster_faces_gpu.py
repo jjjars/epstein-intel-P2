@@ -6,7 +6,7 @@ import numpy as np
 from sklearn.cluster import AgglomerativeClustering
 from insightface.app import FaceAnalysis
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = ROOT / "data" / "master_evidence.db"
 IMG_DIR = ROOT / "data" / "extracted_images"
 EMB_OUT = ROOT / "data" / "face_embeddings.npz"

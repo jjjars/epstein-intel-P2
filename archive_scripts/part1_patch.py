@@ -1,7 +1,7 @@
 import json, sqlite3
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 conn = sqlite3.connect(ROOT / "data" / "master_evidence.db", timeout=60)
 real_wires = [r[0] for r in conn.execute("""
     SELECT mt.efta FROM money_traces mt

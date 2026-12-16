@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 import fitz
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 ARCHIVE = ROOT / "archive"
 URL_FILES = ["DataSet_12_urls.txt", "DataSet_11_urls.txt", "DataSet_10_urls.txt", "DataSet_9_urls.txt"]
 

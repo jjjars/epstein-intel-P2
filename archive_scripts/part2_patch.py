@@ -1,5 +1,5 @@
 from pathlib import Path
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 s = (ROOT / "leverage_board.py").read_text()
 
 s = s.replace('>TOPIC RADAR<', '>DOC TYPES<').replace('>NAME ROSTER<', '>TOP PEOPLE<')

@@ -3,7 +3,7 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageStat
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 DB = ROOT / "data" / "master_evidence.db"
 IMG_DIR = ROOT / "data" / "extracted_images"
 

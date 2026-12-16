@@ -3,9 +3,10 @@ import re, urllib.request
 from pathlib import Path
 import fitz
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 ARCHIVE = ROOT / "archive" / "DataSet 9"
-LOG = Path("/tmp/verify_batch2.log").read_text()
+import os
+LOG = Path(os.environ.get("EPSTEIN_VERIFY_LOG", "/tmp/verify_batch2.log")).read_text()
 REPORT = ROOT / "data" / "reports" / "DOJ_MISSING_OR_ZERO_PAGE.txt"
 
 urls = re.findall(r"\[STILL_MISSING\]\s+(\S+\.pdf)\s+\(([^)]+)\)\s+->\s+(\S+)", LOG)

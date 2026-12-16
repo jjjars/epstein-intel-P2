@@ -1,15 +1,15 @@
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 
 # 1. Update leverage_board.py so BASE_ARCHIVE auto-detects Linux OR Windows drive letters
 lb = ROOT / "leverage_board.py"
 s = lb.read_text()
-old_ba = 'BASE_ARCHIVE = Path("/mnt/hdd2/epstein_batch2_raw/archive")'
+old_ba = 'BASE_ARCHIVE = Path("/path/to/raw_pdfs/archive")'
 new_ba = '''BASE_ARCHIVE = next(
     (p for p in [
         ROOT / "archive",
-        Path("/mnt/hdd2/epstein_batch2_raw/archive"),
+        Path("/path/to/raw_pdfs/archive"),
         Path("D:/epstein_batch2_raw/archive"),
         Path("E:/epstein_batch2_raw/archive"),
         Path("F:/epstein_batch2_raw/archive"),
@@ -25,7 +25,7 @@ if old_ba in s:
 rd = ROOT / "reader_app.py"
 if rd.exists():
     rs = rd.read_text()
-    rs = rs.replace('/mnt/hdd2/epstein_batch2_raw/archive', 'archive')
+    rs = rs.replace('/path/to/raw_pdfs/archive', 'archive')
     rd.write_text(rs)
 
 # 3. Create Windows .bat double-click launchers matching Batch 1

@@ -1,28 +1,45 @@
-# Epstein Intel (Phase 2) — Ingestion Pipeline, GPU Vision & Investigation Suite
+# Epstein Intel (Phase 2) — Multi-Stage Ingestion, Indexing & GPU Vision Pipeline
 
-This repository contains the **complete source code, database schema, GPU clustering scripts, web applications, and deterministic audit reports** used to process DOJ Epstein disclosures (DataSets 1–12).
+Deterministic data-engineering, full-text indexing, graph construction, and GPU computer-vision pipeline for processing DOJ Epstein disclosures (DataSets 1–12), paired with lightweight local web viewers for querying the resulting SQLite/FTS5 corpus.
 
-> **Note on Large Data Files:** Because GitHub limits individual files to 100 MB, the raw PDFs, extracted image corpus, and multi-gigabyte SQLite database remain on local storage and are excluded via `.gitignore`. All scripts and `data/schema.sql` needed to reproduce the full database are included here.
+## Pipeline Architecture & Verified Scale
 
-## What Is Included in This Repo
-- **Web Applications:** `leverage_board.py` (Evidence Board, Port `8515`), `leverage_board_ai.py`, `reader_app.py` (Archive Reader, Port `8516`), and `START_ALL.sh`
-- **Pipeline & GPU Scripts (`archive_scripts/`):**
-  - *Harvest & Repair:* `download_batch2.py`, `fetch_from_urls.py`, `verify_and_repair.py`, `repair_54.py`
-  - *Indexing & Graphs:* `ingest_batch2.py`, `refine_entities.py`, `mirror_batch1_structures.py`, `build_email_graph_fast.py`, `build_email_graph_3sec.py`
-  - *GPU Vision & Vectors:* `cluster_faces_gpu.py` (InsightFace `buffalo_l`), `gpu_clip_crosstie.py` (OpenCLIP `ViT-B-32`), `audit_black_fast.py`
-- **Database Schema & Reports (`data/`):** `data/schema.sql` and all 5 generated reports in `data/reports/` (`FINAL_COMPLETE_AUDIT.md`, `MASTER_INVESTIGATION_INDEX.md`, `DEEP_HARVEST_SUMMARY.md`, `FACE_CLUSTER_REPORT.md`, `DOJ_MISSING_OR_ZERO_PAGE.txt`)
+Every stage runs deterministically without LLMs in the ingestion loop:
 
-## Excluded Local-Only Assets (`.gitignore`)
-- `data/master_evidence.db` (16 GB SQLite + FTS5 index across 1,366,236 documents)
-- `data/extracted_images/` (2,688,883 extracted PNGs)
-- `data/face_embeddings.npz` (28 MB InsightFace 512-d vector matrix)
-- `archive/` (symlink to raw PDF archive on `/mnt/hdd2`)
-- `archive_scripts/DataSet_*_urls.txt` (raw URL scrape lists)
+1. **Stage 1 — Paginated Crawl & Persistent TLS Fetch (`download_batch2.py`, `fetch_from_urls.py`, `verify_and_repair.py`, `repair_54.py`)**
+   - Bypasses the DOJ age-gate cookie (`justiceGovAgeVerified=true`), crawls paginated disclosure listings across DataSets 9–12, and deduplicates **1,366,290** PDF URLs.
+   - Downloads files via a 10-worker keep-alive `HTTPSConnection` pool with `%PDF` header validation, atomic `.part` writes, `429`/`503` backoff, and automated auditing of the 54 zero-byte upstream placeholders.
+2. **Stage 2 — Native PDF Extraction, OCR Recovery & FTS5 Indexing (`ingest_batch2.py`, `mirror_batch1_structures.py`)**
+   - Parses native text and embedded images via PyMuPDF (`fitz`) into SQLite + FTS5 (`data/schema.sql`), completing Pass 1 in `38,843.8s`.
+   - Indexed **1,366,236** unique documents, **101,574,990** text lines (`line_index`), and **2,688,883** extracted PNG images (`picture_index`), plus **27** multi-angle 300-DPI OCR recoveries.
+3. **Stage 3 — Entity Normalization, Email Graphs & Redaction Audits (`refine_entities.py`, `build_email_graph_fast.py`, `detect_redactions.py`, `audit_black_fast.py`)**
+   - Resolves and logs **8,319,990** entity mentions (`entities_timeline`), constructs sender/recipient email co-occurrence graphs, and scans pages for vector black-box redactions and blank/corrupt image frames.
+4. **Stage 4 — GPU Face Clustering & Semantic Cross-Ties (`cluster_faces_gpu.py`, `gpu_clip_crosstie.py`)**
+   - Extracts 512-d face embeddings using InsightFace (`buffalo_l`) and clusters recurring individuals via Agglomerative Clustering (**15,352** faces grouped into **1,882** recurring clusters).
+   - Runs OpenCLIP (`ViT-B-32`) visual-semantic tagging across extracted images to link visual scenes to document records.
 
-## How the 1,366,290 URLs & PDFs Were Harvested (Stage 1 Walkthrough)
-1. **Age-Gate Bypass & Paginated Crawl (`archive_scripts/download_batch2.py`):**
-   - Queried each DOJ disclosure index endpoint (`/epstein/doj-disclosures/data-set-{9,10,11,12}-files?page=N`) passing `Cookie: justiceGovAgeVerified=true` and a standard browser `User-Agent` with a `0.25s` inter-page delay.
-   - Parsed every `.pdf` `href` link across all paginated listing pages, deduplicated URLs, and wrote tab-separated manifest files (`DataSet_9_urls.txt` through `DataSet_12_urls.txt`, totaling **1,366,290** URLs).
-2. **Persistent TLS Multi-Threaded Fetch (`archive_scripts/fetch_from_urls.py`):**
-   - Fed the `DataSet_*_urls.txt` manifests into a 10-worker thread pool using persistent `http.client.HTTPSConnection` keep-alive TLS sockets to avoid per-request handshake overhead.
-   - Verified `%PDF` file signatures, wrote atomically via `.part` staging files, handled `429`/`503` retries, and audited the 54 upstream zero-byte DOJ placeholders (`verify_and_repair.py` / `repair_54.py` -> logged in `data/reports/DOJ_MISSING_OR_ZERO_PAGE.txt`).
+## Configuration & Storage Layout
+
+Because GitHub limits individual files to 100 MB, multi-gigabyte local artifacts are excluded via `.gitignore` while `data/schema.sql` and all deterministic audit reports in `data/reports/` are versioned in full.
+
+Copy `.env.example` to `.env` to point the pipeline or web apps to external drives without modifying code:
+
+```bash
+cp .env.example .env
+```
+
+Supported environment placeholders:
+- `EPSTEIN_DATA_DIR` (default: `./data`)
+- `EPSTEIN_DB_PATH` (default: `./data/master_evidence.db`)
+- `EPSTEIN_ARCHIVE_DIR` (default: `./archive`)
+- `EPSTEIN_EXTRACTED_IMGS_DIR` (default: `./data/extracted_images`)
+
+## Quickstart & Local Investigation UI
+
+Install dependencies and launch the local investigation servers (`leverage_board.py` on port `8515` and `reader_app.py` on port `8516`):
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+bash START_ALL.sh
+```

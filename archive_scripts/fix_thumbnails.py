@@ -1,7 +1,7 @@
 import sqlite3
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 c = sqlite3.connect(ROOT / "data" / "master_evidence.db")
 sample = c.execute("SELECT efta, path FROM master_catalog WHERE efta IN ('EFTA02724884', 'EFTA02723968') OR path IS NOT NULL LIMIT 3").fetchall()
 c.close()
@@ -30,7 +30,7 @@ new_res = '''def resolve_pdf_path(e):
                 ROOT / rp,
                 BASE_ARCHIVE / rp,
                 BASE_ARCHIVE / rp.replace("archive/", "", 1),
-                Path("/mnt/hdd2/epstein_batch2_raw/archive") / rp.replace("archive/", "", 1),
+                BASE_ARCHIVE / rp.replace("archive/", "", 1),
             ]:
                 if cand.exists():
                     found = cand

@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pymupdf as fitz
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 ARCHIVE_DIR = ROOT / "archive"
 DB_PATH = ROOT / "data" / "master_evidence.db"
 

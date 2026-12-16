@@ -4,12 +4,9 @@ from urllib.parse import urlparse, parse_qs
 from pathlib import Path
 import fitz
 
-ROOT = Path(__file__).resolve().parent
+from config import REPO_ROOT as ROOT, DB_PATH, ARCHIVE_DIR, OLLAMA_URL
 PORTABLE_DIR = ROOT
-DB_PATH = PORTABLE_DIR / "data" / "master_evidence.db"
-ARCHIVE_DIR = PORTABLE_DIR / "archive"
 CACHE_DB = ROOT / "reader_stories.db"
-OLLAMA_URL = "http://localhost:11434"
 
 PDF_LOOKUP = {p.stem.upper(): p for p in ARCHIVE_DIR.rglob("*.pdf")} if ARCHIVE_DIR.exists() else {}
 

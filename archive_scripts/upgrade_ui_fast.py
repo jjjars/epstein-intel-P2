@@ -1,7 +1,7 @@
 import sqlite3, json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 conn = sqlite3.connect(ROOT / "data" / "master_evidence.db", timeout=60)
 conn.execute("PRAGMA journal_mode=WAL;")
 

@@ -15,14 +15,14 @@ Because your drives (`sda` NVMe and `sdc` LUKS-encrypted 13TB HDD) are Linux `ex
 3. Open your **Ubuntu / WSL** terminal in Windows and unlock + mount both drives:
    ```bash
    sudo mkdir -p /mnt/linux_root /mnt/hdd2
-   sudo mount /dev/mapper/ubuntu--vg-ubuntu--lv /mnt/linux_root
-   sudo cryptsetup luksOpen /dev/sdd1 cryptmedia
-   sudo mount /dev/mapper/cryptmedia /mnt/hdd2
+   sudo mount /dev/mapper/<vg>-<lv> /mnt/linux_root
+   sudo cryptsetup luksOpen /dev/sdd1 <crypt_volume>
+   sudo mount /dev/mapper/<crypt_volume> /mnt/hdd2
    ```
 4. Launch the Evidence Board & Reader:
    ```bash
-   cd /mnt/linux_root/home/<username>/projects/01_active/epstein_batch2
-   ./START_ALL_BATCH2.sh
+   cd /mnt/linux_root/home/<username>/projects/01_active/epstein-intel-P2
+   ./START_ALL.sh
    ```
 5. Open **`http://localhost:8515`** (Evidence Board) and **`http://localhost:8516`** (Archive Reader) in your Windows browser (Chrome, Edge, or Firefox)!
 
