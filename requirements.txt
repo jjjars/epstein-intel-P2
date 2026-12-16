@@ -1,0 +1,7 @@
+pymupdf
+pillow
+numpy
+torch
+open-clip-torch
+insightface
+onnxruntime-gpu

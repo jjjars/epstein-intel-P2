@@ -21,7 +21,7 @@ Because your drives (`sda` NVMe and `sdc` LUKS-encrypted 13TB HDD) are Linux `ex
    ```
 4. Launch the Evidence Board & Reader:
    ```bash
-   cd /mnt/linux_root/home/jelly/projects/01_active/epstein_batch2
+   cd /mnt/linux_root/home/<username>/projects/01_active/epstein_batch2
    ./START_ALL_BATCH2.sh
    ```
 5. Open **`http://localhost:8515`** (Evidence Board) and **`http://localhost:8516`** (Archive Reader) in your Windows browser (Chrome, Edge, or Firefox)!
